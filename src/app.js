@@ -1,3 +1,4 @@
+import {createMapView} from './amap-view.js';
 import { spots, photos, sources, monthNotes, routes } from './data.js';
 import { localize, resolveLocale, translateText, searchSpots } from './i18n.js';
 import { selectSpots, seasonForMonth, navigationUrl, toggleSaved } from './catalog.js';
@@ -43,7 +44,9 @@ function applyLocale() {
   document.documentElement.lang = state.locale;
   document.title = state.locale === 'en' ? 'Hangzhou in Frames — A year-round photo guide' : '杭州光影历 — 把四季，拍进生活里';
   $('meta[name="description"]').content = state.locale === 'en' ? 'Discover Hangzhou photo spots by month, with seasonal subjects, light, composition tips and your own shot list.' : '杭州一年四季摄影地图。按月份寻找拍摄地点、季节题材、光线与构图，收藏自己的杭州拍摄清单。';
+  homeMap.setLocale(state.locale);
   $('#language-select').value = state.locale;
+  for (const id of ['themes-link','themes-feature']) document.getElementById(id).href = `themes.html?lang=${state.locale}`;
 }
 let toastTimer;
 function toast(message) { $('#toast').textContent = message; applyLocale(); $('#toast').classList.add('visible'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('visible'), 2500); }
@@ -96,11 +99,8 @@ function selectMonth(month) {
 function renderMap() {
   const selected = state.mapScope === 'saved' ? selectSpots(spots, {onlySaved:true,saved:state.saved}) : searchSpots(spots, {month:state.mapScope === 'all' ? 0 : state.month, tag:state.tag, query:state.query});
   $('#map-count').textContent = selected.length;
-  $('#map-list').innerHTML = selected.length ? selected.map((s,i) => `<button data-map-id="${s.id}" class="${state.mapSelected === s.id ? 'active' : ''}" aria-label="在地图上查看${s.name}"><span class="map-list-index">${String(i+1).padStart(2,'0')}</span><span><strong>${s.name}</strong><small>${s.area} · ${s.tags.join(' / ')}</small></span></button>`).join('') : '<p class="map-no-results">这里还没有机位。试试「全年机位」，或先收藏一个喜欢的地方。</p>';
-  $('#map-markers').innerHTML = selected.map((s,i) => {
-    const x = (s.lng-120.045)/.21*900, y = (30.329-s.lat)/.154*600;
-    return `<g class="map-marker ${state.mapSelected === s.id ? 'active' : ''}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" data-map-id="${s.id}" role="button" tabindex="0" aria-label="${s.name}，查看机位"><circle r="16"/><text text-anchor="middle" dominant-baseline="central">${String(i+1).padStart(2,'0')}</text></g>`;
-  }).join('');
+  $('#map-list').innerHTML = selected.length ? selected.map(s => `<button data-map-id="${s.id}" class="${state.mapSelected === s.id ? 'active' : ''}" aria-label="在地图上查看${s.name}"><span class="map-list-camera" aria-hidden="true">📷</span><span><strong>${s.name}</strong><small>${s.area} · ${s.tags.join(' / ')}</small></span></button>`).join('') : '<p class="map-no-results">这里还没有机位。试试「全年机位」，或先收藏一个喜欢的地方。</p>';
+  void homeMap.update(selected.map((s,i)=>({...s,number:i+1})),state.mapSelected,state.locale);
   if (state.mapSelected && selected.some(s=>s.id===state.mapSelected)) showMapPopup(state.mapSelected);
   else { state.mapSelected = null; $('#map-popup').hidden = true; }
   applyLocale();
@@ -108,6 +108,7 @@ function renderMap() {
 function showMapPopup(id) {
   const spot = spots.find(s=>s.id===id); if (!spot) return;
   state.mapSelected = id;
+  homeMap.focus(id);
   document.querySelectorAll('[data-map-id]').forEach(el => el.classList.toggle('active',el.dataset.mapId===id));
   $('#map-popup').innerHTML = `<button class="popup-close" aria-label="关闭机位提示" data-popup-close>×</button><strong>${spot.name}</strong><p>${spot.subject}<br>${spot.time} · ${spot.lens}</p><button data-detail="${id}">查看完整拍摄攻略 ↗</button>`;
   $('#map-popup').hidden = false;
@@ -155,7 +156,7 @@ function openNote(id) {
   openContent(`${cover(note.photo,'NOTES FROM BEHIND THE LENS',note.subtitle)}<div class="detail-body"><h2 class="detail-subject">${note.title}</h2>${note.sections.map(([title,body])=>`<h3>${title}</h3><p>${body}</p>`).join('')}<p class="detail-source">本站原创摄影建议，效果随设备、天气和现场条件变化。配图为氛围参考。</p></div>`);
 }
 function openSources() {
-  openContent(`<div class="detail-body" style="padding-top:45px"><div class="eyebrow">RESEARCH & IMAGE CREDITS</div><h2 class="detail-subject" style="margin-top:12px">让每一次出发，都有据可循。</h2><p>资料整理于 2026 年 10 月 15 日。季节窗口综合公开资料与一般物候整理，非实时花情预测；摄影构图、时段与器材建议为本站编辑内容。场所票务、预约和交通请查询最新官方公告。</p><h3>地点与季节资料</h3><ul class="source-list">${Object.values(sources).map(s=>`<li><a href="${s.url}" data-i18n-skip target="_blank" rel="noopener noreferrer">${s.name} ↗</a><br><small>${s.date}</small></li>`).join('')}</ul><h3>摄影作品</h3><p>机位卡片、详情和路线均使用对应地点实景，来源图文、原图地址和核对日期逐项保留。照片为历史记录，不代表当日花情。首页与摄影手记的配图另行注明来源。图片版权归原作者及来源网站，保留原站署名与水印。</p><ul class="source-list">${Object.values(photos).map(p=>`<li><a href="${p.url}" data-i18n-skip target="_blank" rel="noopener noreferrer">${escape(p.by)}${p.provider && p.provider !== p.by ? ' / ' + escape(p.provider) : ''} ↗</a><br><small>${escape(p.label)}${p.checkedAt ? " · 核对于 " + p.checkedAt : ""}</small>${p.placeId ? `<br><a href="${p.imageUrl}" target="_blank" rel="noopener noreferrer">查看原图 ↗</a>` : ""}</li>`).join('')}</ul><h3>地图说明</h3><p>地图为本站绘制的摄影机位分布示意，坐标为景区级近似位置，地形与路网作艺术化简化，不提供路线计算，不可用于实际导航。点击机位详情中的「高德地图找路」可搜索实际目的地。</p></div>`);
+  openContent(`<div class="detail-body" style="padding-top:45px"><div class="eyebrow">RESEARCH & IMAGE CREDITS</div><h2 class="detail-subject" style="margin-top:12px">让每一次出发，都有据可循。</h2><p>资料整理于 2026 年 10 月 15 日。季节窗口综合公开资料与一般物候整理，非实时花情预测；摄影构图、时段与器材建议为本站编辑内容。场所票务、预约和交通请查询最新官方公告。</p><h3>地点与季节资料</h3><ul class="source-list">${Object.values(sources).map(s=>`<li><a href="${s.url}" data-i18n-skip target="_blank" rel="noopener noreferrer">${s.name} ↗</a><br><small>${s.date}</small></li>`).join('')}</ul><h3>摄影作品</h3><p>机位卡片、详情和路线均使用对应地点实景，来源图文、原图地址和核对日期逐项保留。照片为历史记录，不代表当日花情。首页与摄影手记的配图另行注明来源。图片版权归原作者及来源网站，保留原站署名与水印。</p><ul class="source-list">${Object.values(photos).map(p=>`<li><a href="${p.url}" data-i18n-skip target="_blank" rel="noopener noreferrer">${escape(p.by)}${p.provider && p.provider !== p.by ? ' / ' + escape(p.provider) : ''} ↗</a><br><small>${escape(p.label)}${p.checkedAt ? " · 核对于 " + p.checkedAt : ""}</small>${p.placeId ? `<br><a href="${p.imageUrl}" target="_blank" rel="noopener noreferrer">查看原图 ↗</a>` : ""}</li>`).join('')}</ul><h3>地图说明</h3><p>底图由高德地图提供，标记通过高德地点搜索匹配，只表示地点或景区位置，并非精确拍摄站位。无法确认的地点不显示标记。点击机位详情中的「高德地图找路」可搜索实际目的地。</p></div>`);
 }
 function exportList() {
   const selected = spots.filter(s=>state.saved.includes(s.id)); if(!selected.length) return;
@@ -174,7 +175,7 @@ document.addEventListener('click',event=>{
   if(target.hasAttribute('data-season')) { selectMonth({spring:4,summer:7,autumn:10,winter:1}[target.dataset.season]); return; }
   if(target.hasAttribute('data-tag')) { state.tag=target.dataset.tag; renderCalendar(); renderCards(); renderMap(); return; }
   if(target.hasAttribute('data-map-id')) { showMapPopup(target.dataset.mapId); return; }
-  if(target.hasAttribute('data-popup-close')) { state.mapSelected=null; $('#map-popup').hidden=true; document.querySelectorAll('[data-map-id]').forEach(el=>el.classList.remove('active')); return; }
+  if(target.hasAttribute('data-popup-close')) { state.mapSelected=null; homeMap.focus(null); $('#map-popup').hidden=true; document.querySelectorAll('[data-map-id]').forEach(el=>el.classList.remove('active')); return; }
   if(target.hasAttribute('data-close')) { target.closest('dialog').close(); return; }
   if(target.hasAttribute('data-route')) { openRoute(target.dataset.route); return; }
   if(target.hasAttribute('data-note')) { openNote(target.dataset.note); return; }
@@ -202,16 +203,7 @@ $('#show-sources').addEventListener('click',openSources);
 document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}));
 document.addEventListener('keydown',event=>{
   if(event.key==='/'&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)&&!document.querySelector('dialog[open]')){event.preventDefault();$('#search').focus();$('#search').scrollIntoView({block:'center'});}
-  const marker=event.target.closest('.map-marker');if(marker&&['Enter',' '].includes(event.key)){event.preventDefault();showMapPopup(marker.dataset.mapId);}
 });
-// The map is a self-contained, approximate scenic diagram. Navigation uses a place-name search.
-const map=$('#photo-map'),world=$('#map-world');
-let scale=1,panX=0,panY=0,drag=null;
-function updateMapTransform(){world.setAttribute('transform',`translate(${panX} ${panY}) scale(${scale})`);$('#zoom-in').disabled=scale>=2.6;$('#zoom-out').disabled=scale<=1;}
-function zoom(delta){const previous=scale;scale=Math.min(2.6,Math.max(1,Math.round((scale+delta)*10)/10));panX=450-(450-panX)*scale/previous;panY=300-(300-panY)*scale/previous;if(scale===1){panX=0;panY=0;}updateMapTransform();}
-$('#zoom-in').addEventListener('click',()=>zoom(.4));$('#zoom-out').addEventListener('click',()=>zoom(-.4));$('#zoom-reset').addEventListener('click',()=>{scale=1;panX=0;panY=0;updateMapTransform();});
-map.addEventListener('pointerdown',event=>{if(event.target.closest('.map-marker')||event.button!==0)return;drag={id:event.pointerId,x:event.clientX,y:event.clientY,px:panX,py:panY};map.setPointerCapture(event.pointerId);});
-map.addEventListener('pointermove',event=>{if(!drag||drag.id!==event.pointerId)return;const rect=map.getBoundingClientRect();panX=Math.min(600,Math.max(-1500,drag.px+(event.clientX-drag.x)*900/rect.width));panY=Math.min(400,Math.max(-1000,drag.py+(event.clientY-drag.y)*600/rect.height));updateMapTransform();});
-function endDrag(){drag=null;}map.addEventListener('pointerup',endDrag);map.addEventListener('pointercancel',endDrag);
+const homeMap=createMapView($('#photo-map'),{onSelect:showMapPopup,label:(spot,locale)=>translateText(spot.name,locale)});
 
-renderCalendar();renderCards();renderMap();renderRoutes();renderSaved();hydrateIcons();updateMapTransform();applyLocale();
+renderCalendar();renderCards();renderMap();renderRoutes();renderSaved();hydrateIcons();applyLocale();

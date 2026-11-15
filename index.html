@@ -14,7 +14,7 @@
   <a class="skip-link" href="#calendar">跳至摄影日历</a>
   <header class="header">
     <a class="brand" href="#" aria-label="杭州光影历首页"><span class="brand-icon" data-icon="aperture"></span><span>杭州光影历<small>HANGZHOU IN FRAMES</small></span></a>
-    <nav aria-label="主导航"><a href="#calendar" class="active">四季摄影历</a><a href="#map-section">探索地图</a><a href="#routes">灵感路线</a><a href="#journal">出片手记</a></nav>
+    <nav aria-label="主导航"><a id="themes-link" href="themes.html">主题地图</a><a href="#calendar" class="active">四季摄影历</a><a href="#map-section">探索地图</a><a href="#routes">灵感路线</a><a href="#journal">出片手记</a></nav>
     <div class="header-actions"><label class="language-control" data-i18n-skip><select id="language-select" aria-label="语言 / Language"><option value="zh-CN">中文</option><option value="en">EN</option></select></label>
     <button id="open-saved" class="saved-button" aria-label="我的拍摄清单"><span data-icon="bookmark"></span><span>我的拍摄清单</span><b id="saved-count">0</b></button></div>
   </header>
@@ -35,6 +35,7 @@
       <span class="hero-side">30°15′ N &nbsp; 120°09′ E &nbsp; / &nbsp; HANGZHOU, CHINA</span>
     </section>
 
+    <div class="section-width" style="padding-block:12px"><a id="themes-feature" class="text-link" href="themes.html">主题地图 · 第一期：杭州银杏地图 ↗</a></div>
     <section id="calendar" class="calendar section-width" aria-labelledby="calendar-title">
       <div class="calendar-top"><div><span class="eyebrow">YOUR YEAR-ROUND PHOTO COMPANION</span><h2 id="calendar-title">跟着季节，找一处心动。</h2></div><p>每个月，都有属于杭州的限定风景。</p></div>
       <div class="season-switch" role="group" aria-label="选择季节"><button data-season="spring"><span>春</span> Spring <small>03—05</small></button><button data-season="summer"><span>夏</span> Summer <small>06—08</small></button><button data-season="autumn"><span>秋</span> Autumn <small>09—11</small></button><button data-season="winter"><span>冬</span> Winter <small>12—02</small></button></div>
@@ -53,19 +54,11 @@
     <section id="map-section" class="map-section" aria-labelledby="map-title"><div class="section-width">
       <div class="section-heading"><div><div class="eyebrow">FIND YOUR PLACE IN THE FRAME</div><h2 id="map-title">心动的风景，都在这里。</h2></div><p>把机位连成路线，把周末交给杭州。</p></div>
       <div class="map-layout">
-        <aside class="map-sidebar"><div class="map-sidebar-head"><span><span data-icon="pin"></span> 杭州机位地图</span><select id="map-scope" aria-label="地图显示范围"><option value="month">所选月份</option><option value="all">全年机位</option><option value="saved">我的收藏</option></select></div><div class="map-list" id="map-list"></div><p class="map-list-footer">点击机位，发现一个新的拍摄视角。</p></aside>
-        <div class="map-canvas" id="map-canvas"><svg id="photo-map" viewBox="0 0 900 600" role="group" aria-label="杭州摄影机位分布示意图"><defs><pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M 42 0 L 0 0 0 42" fill="none" stroke="#dfe3d7" stroke-width=".6"/></pattern><filter id="pin-shadow"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity=".12"/></filter></defs><g id="map-world"><rect x="-1000" y="-1000" width="3000" height="2600" fill="#e9eddf"/><rect x="-1000" y="-1000" width="3000" height="2600" fill="url(#grid)"/>
-          <g class="map-hills" fill="#dce5cf" stroke="#d0dcc2"><path d="M-40 150 Q100 80 190 160 T330 205 Q390 300 290 390 T140 570 L-40 630Z"/><path d="M0 370 Q110 285 205 340 T340 400 Q380 490 255 590 L0 700Z"/><path d="M70 -70 Q230 -10 220 70 T370 145 L425 245 Q310 260 280 190 T60 160Z"/></g>
-          <g class="map-roads" fill="none" stroke="#f8f9f2" stroke-linecap="round"><path d="M370 -80 L370 90 Q390 140 455 160 L760 160 L1000 200" stroke-width="13"/><path d="M480 -80 L480 180 Q485 255 550 290 L1020 315" stroke-width="14"/><path d="M560 -30 L560 150 L625 260 L760 430 L990 505" stroke-width="13"/><path d="M700 -80 L680 240 L870 510" stroke-width="11"/><path d="M250 40 Q340 150 290 265 T300 435 Q350 500 540 485 L760 425" stroke-width="9"/><path d="M440 135 Q410 180 400 260 L480 410 L550 475" stroke-width="9"/><path d="M110 440 Q190 420 255 390 T285 255 L330 160" stroke-width="6"/><path d="M50 500 Q130 470 220 510 L330 565" stroke-width="6"/><path d="M0 110 L270 110 L445 65 L900 65" stroke-width="10"/><path d="M300 220 L510 220 L900 245" stroke-width="7"/></g>
-          <path class="map-river" d="M290 700 Q405 570 520 530 T700 450 Q770 390 840 340 L1100 260" fill="none" stroke="#b9d2cc" stroke-width="52"/>
-          <path d="M392 269 Q410 252 455 265 Q496 276 496 313 Q495 353 462 381 Q426 415 392 404 Q365 394 369 362 Q371 339 379 318 Q376 295 392 269Z" fill="#b9d2cc" stroke="#a7c4bb" stroke-width="2"/>
-          <path d="M390 280 L406 399 M405 280 L440 292 L470 272" fill="none" stroke="#f4f4e7" stroke-width="4"/><ellipse cx="429" cy="348" rx="14" ry="9" fill="#dce5cf"/><path d="M409 -50 L402 25 L440 95 L478 145" fill="none" stroke="#b9d2cc" stroke-width="13"/>
-          <g fill="#b9d2cc"><ellipse cx="92" cy="160" rx="47" ry="25"/><ellipse cx="145" cy="190" rx="27" ry="33"/><ellipse cx="115" cy="220" rx="45" ry="18"/></g>
-          <g class="map-labels" fill="#85917e" font-size="15" letter-spacing="4"><text x="411" y="330" fill="#658e87" font-size="24">西 湖</text><text x="65" y="145">西溪湿地</text><text x="130" y="335">西湖群山</text><text x="560" y="208">杭 州 城 区</text><text x="666" y="523" fill="#658e87" transform="rotate(-24 666 523)">钱 塘 江</text><text x="438" y="80" font-size="12" transform="rotate(60 438 80)">京杭大运河</text></g>
-          <g id="map-markers"></g></g></svg>
+        <aside class="map-sidebar"><div class="map-sidebar-head"><span><span data-icon="pin"></span> 杭州机位地图</span><select id="map-scope" aria-label="地图显示范围"><option value="month">所选月份</option><option value="all">全年机位</option><option value="saved">我的收藏</option></select></div><div class="map-list" id="map-list"></div><p class="map-list-footer">点击相机查看攻略，数字角标表示附近多个机位。</p></aside>
+        <div class="map-canvas" id="map-canvas"><div id="photo-map" role="region" aria-label="杭州摄影地图"></div>
           <div class="map-top-label"><span class="status-dot"></span> <span id="map-count"></span> 个值得停下的地方</div><div class="map-compass">N<span>↑</span></div>
-          <div class="map-controls"><button id="zoom-in" aria-label="放大地图">+</button><button id="zoom-out" aria-label="缩小地图">−</button><button id="zoom-reset" aria-label="重置地图"><span data-icon="locate"></span></button></div>
-          <div id="map-popup" class="map-popup" hidden></div><div class="map-attribution">摄影机位分布示意 · 非导航底图 · 可拖动与缩放</div>
+
+          <div id="map-popup" class="map-popup" hidden></div>
         </div>
       </div>
     </div></section>

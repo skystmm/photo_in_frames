@@ -1,3 +1,4 @@
+import {mapLocations} from '../src/map-locations.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { access } from 'node:fs/promises';
@@ -40,7 +41,7 @@ test('十八个机位无重复，十二个月均有可执行的拍摄建议', ()
     assert.ok(sources[spot.source],`${spot.id} 缺少来源`);
     assert.ok(photos[spot.photo],`${spot.id} 缺少照片`);
     assert.ok(spot.months.every(m=>Number.isInteger(m)&&m>=1&&m<=12));
-    assert.ok(spot.lat>30.175&&spot.lat<30.329&&spot.lng>120.045&&spot.lng<120.255,`${spot.id} 应在地图范围内`);
+    assert.ok(mapLocations[spot.id],`${spot.id} 应有核对过的高德地点记录`);
   }
 });
 test('深秋彩叶与盛夏荷花不会错误地出现在十月与一月', () => {
