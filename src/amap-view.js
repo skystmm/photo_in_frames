@@ -1,12 +1,12 @@
-import {parseCityBoundary} from './map-region.js';
+import {parseMapRegion} from './map-region.js';
 import {groupMapPoints} from './map-layout.js';
 import {mapLocations} from './map-locations.js';
 import {mapPlaces,pickPlace} from './map-places.js';
 let sdkPromise,regionPromise;
 function loadRegion(){
- if(!regionPromise)regionPromise=fetch('assets/hangzhou-boundary.json').then(response=>{
+ if(!regionPromise)regionPromise=fetch('assets/hangzhou-region-boundary.json').then(response=>{
   if(!response.ok)throw new Error('boundary');return response.json();
- }).then(parseCityBoundary).catch(error=>{regionPromise=null;throw error;});
+ }).then(parseMapRegion).catch(error=>{regionPromise=null;throw error;});
  return regionPromise;
 }
 const placeCache=new Map();
@@ -50,13 +50,13 @@ export function createMapView(element,{onSelect,label,markerIcon='camera'}={}){
  const selection=document.createElement('div');selection.className='real-map-selection';selection.hidden=true;
  const controls=document.createElement('div');controls.className='real-map-actions';
  const picker=document.createElement('div');picker.className='real-map-picker';picker.hidden=true;picker.setAttribute('role','group');
- const fitButton=document.createElement('button'),retryButton=document.createElement('button');
- controls.append(fitButton,retryButton);element.replaceChildren(canvas,status,note,selection,controls,picker);
- let map,AMap,points=[],overlays=[],items=[],selected=null,locale='zh-CN',revision=0,dead=false,failed=false,progress='',missing=[],signature='',frame=0;
+ const regionButton=document.createElement('button'),fitButton=document.createElement('button'),retryButton=document.createElement('button');
+ controls.append(regionButton,fitButton,retryButton);element.replaceChildren(canvas,status,note,selection,controls,picker);
+ let map,AMap,regionBounds,points=[],overlays=[],items=[],selected=null,locale='zh-CN',revision=0,dead=false,failed=false,progress='',missing=[],signature='',frame=0;
  const text=(zh,en)=>locale==='en'?en:zh;
  function paintStatus(){
-  note.textContent=text('仅显示杭州市 · 地点级定位','Hangzhou only · Place-level locations');
-  fitButton.textContent=text('显示全部机位','Show all spots');retryButton.textContent=text('重新加载','Retry map');
+  note.textContent=text('杭州及七个接壤城市 · 地点级定位','Hangzhou + 7 neighboring cities · Place-level locations');
+  regionButton.textContent=text('查看周边城市','View neighboring cities');fitButton.textContent=text('显示全部机位','Show all spots');retryButton.textContent=text('重新加载','Retry map');
   const current=items.find(item=>item.id===selected);selection.hidden=!current;
   selection.textContent=current?'📷 '+label(current,locale):'';
   status.textContent=failed?text('地图暂不可用，请检查网络或地图配置。攻略与导航仍可使用。','Map unavailable. Check the connection or map configuration. Guides and navigation remain available.'):
@@ -108,7 +108,8 @@ export function createMapView(element,{onSelect,label,markerIcon='camera'}={}){
   try{
    const [sdk,region]=await Promise.all([loadSDK(),loadRegion()]);AMap=sdk;if(dead||run!==revision)return;
    if(!map){
-    map=new AMap.Map(canvas,{viewMode:'3D',pitch:0,pitchEnable:false,rotateEnable:false,mask:region.mask,zoom:11,zooms:[7,20],center:[120.15,30.25],resizeEnable:true});
+    map=new AMap.Map(canvas,{viewMode:'3D',pitch:0,pitchEnable:false,rotateEnable:false,mask:region.mask,zoom:11,zooms:[6,20],center:[120.15,30.25],resizeEnable:true});
+    regionBounds=region.bounds;
     map.setLabelRejectMask(false);
     map.setLimitBounds(new AMap.Bounds(region.bounds[0],region.bounds[1]));
     for(const [path] of region.mask)new AMap.Polyline({map,path,strokeColor:'#819276',strokeWeight:2,strokeOpacity:.7,zIndex:50});map.addControl(new AMap.ToolBar({position:'RB'}));map.addControl(new AMap.Scale());
@@ -127,6 +128,7 @@ export function createMapView(element,{onSelect,label,markerIcon='camera'}={}){
    progress='';paintStatus();draw();fit();
   }catch{if(dead||run!==revision)return;failed=true;progress='';signature='';paintStatus();}
  }
+ regionButton.addEventListener('click',()=>{if(map&&regionBounds){closePicker();map.setFitView(regionBounds.map(position=>new AMap.Marker({position})),false,[50,50,80,50],11);}});
  fitButton.addEventListener('click',fit);
  retryButton.addEventListener('click',()=>{placeCache.clear();signature='';void update(items,selected,locale);});
  element.addEventListener('keydown',event=>{if(event.key==='Escape'&&!picker.hidden){closePicker();element.querySelector('.real-map-pin.clustered')?.focus({preventScroll:true});}});
