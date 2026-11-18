@@ -384,4 +384,4 @@ export const ginkgoSpots = [
     }
   }
 ];
-export function filterThemeSpots(category='all'){return ginkgoSpots.filter(s=>category==='all'||s.category===category);}
+export function filterThemeSpots(category='all',spots=ginkgoSpots){return spots.filter(s=>category==='all'||s.category===category);}

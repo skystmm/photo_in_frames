@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "test": "node --test tests/*.test.mjs",
-    "check": "node --check server/amap.mjs && node --check api/amap-config.js && node --check api/amap-proxy.js && node --check src/map-layout.js && node --check src/amap-view.js && node --check src/map-locations.js && node --check src/map-places.js && node --check src/themes.js && node --check src/themes-data.js && node --check src/app.js && node --check src/i18n.js && node --check src/en-ui.js && node --check src/en-content.js && node --check src/catalog.js && node --check src/data.js && node --check src/spot-photos.js && node --check scripts/serve.mjs && node --check scripts/build.mjs",
+    "check": "node --check server/amap.mjs && node --check api/amap-config.js && node --check api/amap-proxy.js && node --check src/map-region.js && node --check src/map-layout.js && node --check src/amap-view.js && node --check src/map-locations.js && node --check src/map-places.js && node --check src/osmanthus-data.js && node --check src/red-leaf-data.js && node --check src/persimmon-data.js && node --check src/snow-data.js && node --check src/themes.js && node --check src/themes-data.js && node --check src/app.js && node --check src/i18n.js && node --check src/en-ui.js && node --check src/en-content.js && node --check src/catalog.js && node --check src/data.js && node --check src/spot-photos.js && node --check scripts/serve.mjs && node --check scripts/build.mjs",
     "build": "node scripts/build.mjs"
   }
 }

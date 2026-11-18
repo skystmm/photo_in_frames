@@ -1,5 +1,6 @@
 // Search aliases supplement the verified POI records. A match must belong to Hangzhou.
 export const mapPlaces={
+ meili:{query:'梅里探柿',aliases:['梅里探柿','梅里探柿景区','梅里柿子林','横一村'],district:'萧山'},
  manjue:{query:'满觉陇',aliases:['满觉陇','满觉陇村','下满觉陇','满觉陇路']},
  lake:{query:'长桥公园',aliases:['长桥公园']},xixi:{query:'西溪国家湿地公园',aliases:['西溪国家湿地公园','西溪湿地']},
  beishan:{query:'北山街',aliases:['北山街']},jiuxi:{query:'九溪烟树',aliases:['九溪烟树','九溪烟树公园']},

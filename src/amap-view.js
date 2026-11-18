@@ -1,7 +1,14 @@
+import {parseCityBoundary} from './map-region.js';
 import {groupMapPoints} from './map-layout.js';
 import {mapLocations} from './map-locations.js';
 import {mapPlaces,pickPlace} from './map-places.js';
-let sdkPromise;
+let sdkPromise,regionPromise;
+function loadRegion(){
+ if(!regionPromise)regionPromise=fetch('assets/hangzhou-boundary.json').then(response=>{
+  if(!response.ok)throw new Error('boundary');return response.json();
+ }).then(parseCityBoundary).catch(error=>{regionPromise=null;throw error;});
+ return regionPromise;
+}
 const placeCache=new Map();
 async function loadSDK(){
  if(!sdkPromise)sdkPromise=(async()=>{
@@ -35,7 +42,7 @@ async function locate(id){
  })());
  return placeCache.get(id);
 }
-export function createMapView(element,{onSelect,label}={}){
+export function createMapView(element,{onSelect,label,markerIcon='camera'}={}){
  element.classList.add('real-map-shell');element.setAttribute('data-i18n-skip','');
  const canvas=document.createElement('div');canvas.className='real-map-canvas';
  const status=document.createElement('div');status.className='real-map-status';status.setAttribute('role','status');
@@ -48,7 +55,7 @@ export function createMapView(element,{onSelect,label}={}){
  let map,AMap,points=[],overlays=[],items=[],selected=null,locale='zh-CN',revision=0,dead=false,failed=false,progress='',missing=[],signature='',frame=0;
  const text=(zh,en)=>locale==='en'?en:zh;
  function paintStatus(){
-  note.textContent=text('高德地点级定位 · 非精确拍摄站位','Amap place locations · Not exact camera positions');
+  note.textContent=text('仅显示杭州市 · 地点级定位','Hangzhou only · Place-level locations');
   fitButton.textContent=text('显示全部机位','Show all spots');retryButton.textContent=text('重新加载','Retry map');
   const current=items.find(item=>item.id===selected);selection.hidden=!current;
   selection.textContent=current?'📷 '+label(current,locale):'';
@@ -74,7 +81,10 @@ export function createMapView(element,{onSelect,label}={}){
   for(const group of groupMapPoints(projected)){
    const clustered=group.length>1,active=group.some(p=>p.id===selected);
    const button=document.createElement('button');button.type='button';button.className='real-map-pin'+(clustered?' clustered':'')+(active?' active':'');
-   const camera=document.createElement('span');camera.className='map-camera';camera.textContent='📷';camera.setAttribute('aria-hidden','true');button.append(camera);
+   button.innerHTML='<svg class="map-pin-outline" viewBox="0 0 32 40" aria-hidden="true"><path d="M16 38C13 33 2 22 2 16a14 14 0 1 1 28 0c0 6-11 17-14 22Z"/></svg>';
+   const symbol=document.createElement('span');symbol.className='map-pin-symbol';symbol.setAttribute('aria-hidden','true');
+   if(['ginkgo','persimmon','red-leaf','osmanthus','snow'].includes(markerIcon)){const icon=document.createElement('img');icon.src=`assets/map-${markerIcon}.svg`;icon.alt='';symbol.append(icon);}else symbol.textContent='📷';
+   button.append(symbol);
    const action=clustered?text(`${group.length} 个拍摄机位，点击放大或选择`,`${group.length} photo spots; zoom in or choose`):group[0].name;
    button.setAttribute('aria-label',action);button.title=action;button.setAttribute('aria-pressed',String(active));
    if(clustered){const count=document.createElement('b');count.className='map-cluster-count';count.textContent=group.length;count.setAttribute('aria-hidden','true');button.append(count);}
@@ -85,7 +95,7 @@ export function createMapView(element,{onSelect,label}={}){
     if(map.getZoom()>=19||coincident)showPicker(group);
     else{closePicker();map.setZoomAndCenter(Math.min(20,map.getZoom()+2),position);}
    });
-   overlays.push(new AMap.Marker({position,content:button,anchor:'center',zIndex:active?300:120,map}));
+   overlays.push(new AMap.Marker({position,content:button,anchor:'bottom-center',zIndex:active?300:120,map}));
   }
  }
  function scheduleDraw(){cancelAnimationFrame(frame);frame=requestAnimationFrame(draw);}
@@ -96,9 +106,12 @@ export function createMapView(element,{onSelect,label}={}){
   if(map&&signature===nextSignature){scheduleDraw();return;}
   closePicker();const run=++revision;signature=nextSignature;failed=false;missing=[];progress=text('正在加载高德地图与机位…','Loading Amap and photo spots…');paintStatus();
   try{
-   AMap=await loadSDK();if(dead||run!==revision)return;
+   const [sdk,region]=await Promise.all([loadSDK(),loadRegion()]);AMap=sdk;if(dead||run!==revision)return;
    if(!map){
-    map=new AMap.Map(canvas,{viewMode:'2D',zoom:11,zooms:[3,20],center:[120.15,30.25],resizeEnable:true});map.addControl(new AMap.ToolBar({position:'RB'}));map.addControl(new AMap.Scale());
+    map=new AMap.Map(canvas,{viewMode:'3D',pitch:0,pitchEnable:false,rotateEnable:false,mask:region.mask,zoom:11,zooms:[7,20],center:[120.15,30.25],resizeEnable:true});
+    map.setLabelRejectMask(false);
+    map.setLimitBounds(new AMap.Bounds(region.bounds[0],region.bounds[1]));
+    for(const [path] of region.mask)new AMap.Polyline({map,path,strokeColor:'#819276',strokeWeight:2,strokeOpacity:.7,zIndex:50});map.addControl(new AMap.ToolBar({position:'RB'}));map.addControl(new AMap.Scale());
     for(const event of ['zoomend','moveend','resize'])map.on(event,scheduleDraw);
     map.on('movestart',closePicker);
    }

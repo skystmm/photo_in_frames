@@ -7,3 +7,13 @@
 @media(max-width:750px){.ginkgo-map{min-height:590px}.theme-spot-list{grid-template-columns:1fr 1fr}}
 
 .ginkgo-map.real-map-shell{background:#edf0e6}.theme-spot-list button:focus-visible{outline:2px solid #8c9c60;outline-offset:3px}
+
+.theme-switch{display:flex;gap:10px;padding-top:25px;flex-wrap:wrap}.theme-switch a{padding:10px 18px;border:1px solid #dcd4bc;border-radius:24px;font-size:12px}.theme-switch a[aria-current=page]{background:var(--ink);color:#fff}.persimmon-theme{--gold:#b96638;--warm:#f4e8d9}.persimmon-theme .leaf-art{background:#eee1cb}.persimmon-theme .theme-intro em{color:#ad5933}.persimmon-theme .theme-spot-list button[aria-pressed=true]{background:#f6e8da;border-color:#bc794e}
+
+.theme-filters button:disabled{opacity:.4;cursor:default}
+
+.red-leaf-theme{--gold:#a54b3c;--warm:#f0e1d9}.red-leaf-theme .leaf-art{background:#efdfd2}.red-leaf-art{width:65%;height:75%;transform:rotate(-16deg);filter:drop-shadow(12px 16px 0 #dfc4b4)}.red-leaf-theme .theme-intro em{color:#a24736}.red-leaf-theme .theme-spot-list button[aria-pressed=true]{background:#f4e2da;border-color:#b16a58}
+
+.osmanthus-theme{--gold:#af8732;--warm:#f4eedb}.osmanthus-theme .leaf-art{background:#e9ead6}.osmanthus-art{width:67%;height:77%;transform:rotate(-12deg);filter:drop-shadow(12px 16px 0 #d7dbbc)}.osmanthus-theme .theme-intro em{color:#9a762c}.osmanthus-theme .theme-spot-list button[aria-pressed=true]{background:#f4edce;border-color:#b59c55}
+
+.snow-theme{--gold:#7499a7;--warm:#eaf0f2}.snow-theme .leaf-art{background:#e0ebee}.snow-art{width:67%;height:77%;filter:drop-shadow(12px 16px 0 #c8dce2)}.snow-theme .theme-intro em{color:#567f8e}.snow-theme .theme-spot-list button[aria-pressed=true]{background:#e3eef2;border-color:#8aabb6}

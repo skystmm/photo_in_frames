@@ -1,6 +1,74 @@
 // Amap GCJ-02 POI locations checked by name, district and address.
 // Place-level references only; never exact camera positions.
 export const mapLocations = {
+"taizijian":{"poiId": "B023B07SLS", "name": "太子尖", "address": "临安区", "adcode": "330112", "position": [118.905707, 30.173391], "checkedAt": "2026-11-18"},"damingshan":{"poiId": "B023B07SDD", "name": "大明山风景区", "address": "清凉峰镇白果村横溪桥158号", "adcode": "330112", "position": [118.990282, 30.038978], "checkedAt": "2026-11-18"},
+  "fan": {
+    "poiId": "B023B13PTT",
+    "name": "梵村花苑",
+    "address": "梅灵南路云栖蝶谷西侧",
+    "adcode": "330106",
+    "position": [
+        120.097857,
+        30.176443
+    ],
+    "checkedAt": "2026-11-17"
+},
+  "huapu": {
+    "poiId": "B023B09ORY",
+    "name": "杭州西湖风景名胜区-杭州花圃",
+    "address": "杨公堤",
+    "adcode": "330106",
+    "position": [
+        120.127654,
+        30.245663
+    ],
+    "checkedAt": "2026-11-17"
+},
+  "guibo": {
+    "poiId": "B0KRJ1DIXB",
+    "name": "杭州桂博园",
+    "address": "杭州桂博园旅游开发有限公司西北侧",
+    "adcode": "330110",
+    "position": [
+        119.879869,
+        30.302107
+    ],
+    "checkedAt": "2026-11-17"
+},
+  "fajing": {
+    "poiId": "B023B05MJ7",
+    "name": "杭州西湖风景名胜区-法镜寺",
+    "address": "西湖街道灵隐街道天竺路66号",
+    "adcode": "330106",
+    "position": [
+        120.10483,
+        30.23718
+    ],
+    "checkedAt": "2026-11-17"
+},
+
+  "zhinan": {
+    "poiId": "B0JG0U4VJZ",
+    "name": "指南村乡村振兴馆",
+    "address": "永指线指南村",
+    "adcode": "330112",
+    "position": [
+        119.577787,
+        30.361242
+    ],
+    "checkedAt": "2026-11-17"
+},
+  "meili": {
+    "poiId": "B0H315Z8F8",
+    "name": "梅里探柿",
+    "address": "临浦镇横一村横一数字乡村(西南角)",
+    "adcode": "330109",
+    "position": [
+        120.222004,
+        29.989497
+    ],
+    "checkedAt": "2026-11-17"
+},
   "manjue": {
     "poiId": "B0FFF3BVRZ",
     "name": "杭州西湖风景名胜区-下满觉陇",

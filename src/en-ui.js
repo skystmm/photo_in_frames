@@ -2,7 +2,7 @@ export const english = {
   '点击相机查看攻略，数字角标表示附近多个机位。':'Choose a camera for photo tips. A count badge groups nearby spots.',
   '杭州摄影地图':'Hangzhou photo map',
   '底图由高德地图提供，标记通过高德地点搜索匹配，只表示地点或景区位置，并非精确拍摄站位。无法确认的地点不显示标记。点击机位详情中的「高德地图找路」可搜索实际目的地。':'The basemap is provided by Amap. Markers match places or scenic areas through Amap search and are not exact camera positions. Unconfirmed places are not marked. Use Open in Amap in the guide to find your destination.',
-  '主题地图':'Theme maps', '主题地图 · 第一期：杭州银杏地图 ↗':'Theme maps · Issue 01: Hangzhou ginkgo map ↗',
+  '第二期：杭州柿子地图 ↗':'Issue 02: Hangzhou persimmon map ↗', '第三期：杭州红叶地图 ↗':'Issue 03: Hangzhou red leaf map ↗', '第五期：杭州雪景雾凇地图 ↗':'Issue 05: Hangzhou snow & rime map ↗', '第四期：杭州桂花地图 ↗':'Issue 04: Hangzhou osmanthus map ↗', '主题地图':'Theme maps', '主题地图 · 第一期：杭州银杏地图 ↗':'Theme maps · Issue 01: Hangzhou ginkgo map ↗',
   '荷塘':'Lotus pond', '杭州西湖实景（摄影手记配图）':'West Lake, Hangzhou (field notes image)', '西湖雷峰塔实景（首页配图）':'Leifeng Pagoda, West Lake (home image)', '杭州园林（构图手记配图）':'Hangzhou garden (composition notes image)', '杭州雷峰塔（手机摄影手记配图）':'Leifeng Pagoda, Hangzhou (phone photography notes image)',
 
   '一月':'Jan', '二月':'Feb', '三月':'Mar', '四月':'Apr', '五月':'May', '六月':'Jun', '七月':'Jul', '八月':'Aug', '九月':'Sep', '十月':'Oct', '十一月':'Nov', '十二月':'Dec',
