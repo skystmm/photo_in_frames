@@ -32,8 +32,8 @@ test('地点匹配拒绝外市同名和附属商店，不使用旧示意坐标',
  assert.equal(pickPlace([{...good,location:{lng:0,lat:0}}],profile),null);
 });
 
-test('全部41处使用核对过的高德POI，不再使用示意坐标',()=>{
- assert.equal(Object.keys(mapLocations).length,41);
+test('全部56处使用核对过的高德POI，不再使用示意坐标',()=>{
+ assert.equal(Object.keys(mapLocations).length,56);
  for(const spot of [...spots,...ginkgoSpots]){const place=mapLocations[spot.id];assert.ok(place);assert.match(place.poiId,/^B/);assert.match(place.adcode,/^3301/);assert.ok(place.position[0]>118&&place.position[0]<121&&place.position[1]>29&&place.position[1]<31);assert.ok(place.name&&place.address&&place.checkedAt);assert.equal(spot.lat,undefined);assert.equal(spot.x,undefined);}
  assert.equal(mapLocations.daguan.name,'上塘银杏林');assert.match(mapLocations.daguan.address,/大关/);
  assert.equal(mapLocations.jingyi.name,'中山公园-敬一书院');

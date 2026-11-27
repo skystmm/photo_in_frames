@@ -193,3 +193,30 @@
 依据[杭州湿地保护规划](https://ls.hangzhou.gov.cn/attach/0/012bf10a5ed74f6abeae5c9048fa97c7.pdf)所述浙江侧邻市，并结合[黄山市政府自然地理](https://www.huangshan.gov.cn/zjhs/hssq/zrdl/index.html)及[宣城地方志地理概况](https://dsfz.xuancheng.gov.cn/News/show/462305.html)确认安徽侧接壤，将展示范围定义为杭州加湖州、嘉兴、绍兴、金华、衢州、黄山、宣城七个陆地接壤地级市，展示各市完整行政区域。上海、宁波、南京不在范围内。
 
 通过既有高德区划代理实际请求330400、330500、330600、330700、330800、341000、341800，逐项核对status、name、level、adcode及polyline，合并已有330100至hangzhou-region-boundary.json。全部GCJ-02轮廓原样保留，无密钥；各市分区共同组成遮罩并保留内部市界。范围变化只涉及地图底图，现有41个机位与中文导航不变，未自动增加市外拍摄地。
+
+## 探索地图西湖机位（2026-11-27）
+
+- [西湖景区推荐线路报道](https://hznews.hangzhou.com.cn/chengshi/content/2020-05/02/content_7726480.htm)：实际阅读，支持花港园林／花卉、浴鹄湾与乌龟潭水岸景观。
+- [浴鹄湾摄影平台报道](https://ori.hangzhou.com.cn/ornews/content/2019-12/18/content_7644508.htm)：实际阅读，支持霁虹桥等摄影题材；历史设施位置不当作当前精确站位。
+- [西湖春柳与桃花](https://hznews.hangzhou.com.cn/chengshi/content/2018-02/28/content_6809041_0.htm)：支持苏堤桃柳、柳浪闻莺春季题材。
+- [集贤亭摄影随笔](https://hznews.hangzhou.com.cn/wghz/content/2022-11/01/content_8388755.htm)：实际阅读，支持岸边亭、水面、远山题材；不保证晚霞或太阳与亭正好重合。
+- [湖西水生植物现场报道](https://ori.hangzhou.com.cn/ornews/content/2025-06/26/content_9026132.htm)与[睡莲报道](https://pic.hangzhou.com.cn/hzyx/content/content_8532184.html)提供浴鹄湾／乌龟潭春夏水岸题材线索。
+
+新增六处推荐月份为编辑取景建议：浴鹄湾3—6／10—11月，乌龟潭3—6／11—12月，花港4—5月，柳浪3—5月，苏堤3—5月；集贤亭全年并优先3—5／9—11月。秋季色彩具体变化未作实时核实，不将历史报道当作精确花期。摄影时段、焦段、构图及月份均在内容中标注参考属性。
+
+高德既有代理实际文本搜索并详情核实：浴鹄湾B023B1D5U2、乌龟潭B023B0A6I1、花港观鱼B023B023B2、柳浪闻莺B023B0247C、集贤亭B023B18SMY、苏堤B0FFGQ6OHF。确认cityname杭州市、区划330106或330102，排除公交站、商家与停车场；地图记录总数47。苏堤为长堤区域级位置，不代表某座桥或入园口。没有新增照片；使用文字攻略，不串用其他地点图片。
+
+## 曲院风荷细分机位（2026-11-27）
+
+- 实际阅读[潮新闻2025-04-22现场报道](https://tidenews.com.cn/news.html?id=3105818)，确认湛碧楼周边雾景来自人工云雾系统。4—5月园林、6—8月荷塘为编辑参考，不沿用历史固定喷雾时刻或二楼进入承诺。
+- 实际阅读[杭州网2025-05-26报道首页](https://hznews.hangzhou.com.cn/chengshi/content/2025-05/26/content_9002700.htm)及[次页](https://hznews.hangzhou.com.cn/chengshi/content/2025-05/26/content_9002700_2.htm)：确认蓼汀旁月亮桥西岸与3号门寻桥线索，5月为优先参考、5—6月有历史实拍；不是全年或每天保证，不照搬夜间抢位建议。
+- [杭州市档案馆曲院风荷介绍](https://www.hzarchives.org.cn/info/6774)支持荷塘与园林题材，玉带桥名称、园内地址与坐标由高德核实；6—8月桥与荷塘构图为编辑建议，不将玉带桥认定为报道中的月亮桥。
+- 实际高德文本搜索及详情确认杭州市330106：湛碧楼·西湖湖景餐厅B0K27C42LO（明确作为建筑周边参考，不是无关同名餐厅）；蓼汀廊B0KUFCVV8V；杭州西湖风景名胜区-玉带桥B0FFFRFUF1。三处坐标不同、均不复用公园中心，总记录50。月亮桥及九曲桥未查询到可独立确认的精确POI，不能用公园或外地桥替代坐标，前者只在蓼汀说明中保留寻桥线索。
+
+## 虎跑、西溪细分机位（2026-11-27）
+
+实际搜索与阅读：[杭州网2026-11-25虎跑摄影报道](https://travel.hangzhou.com.cn/lyzx/content/2026-11/25/content_9376657.html)，支持泉区台阶、碑亭、白墙及李叔同纪念馆前枫枝题材；结合[2024-12-12历史彩叶报道](https://hznews.hangzhou.com.cn/chengshi/content/2024-12/12/content_8824735_0.htm)，月份取11月下旬—12月参考，不转述8点前入园或保证枫王当前叶色。
+
+[秋雪庵资料](https://ywhz.hangzhou.com.cn/hssj/content/content_6218709.htm)确认水域位置、芦苇景观，来源注明西溪湿地官方网站；11月至12月初为赏芦编辑窗口，不默认步行可达或承诺某条船线。[深潭口资料](https://ywhz.hangzhou.com.cn/hssj/content/content_6218715.htm)及[2026-05-02杭州日报](https://hzdaily.hangzhou.com.cn/hzrb/2026/05/02/article_detail_1_20260502A0313.html)支持河港、古樟、龙舟题材；页面主推水岸，明确端午非固定公历月份，活动需另查。[2024-02-19梅花实查](https://ori.hangzhou.com.cn/ornews/content/2024-02/19/content_8689656.htm)支持梅竹山庄、水竹衬梅，2—3月为参考，不沿用当年盛花程度。[洪园文化地理](https://m.ccdi.gov.cn/content/04/f0/12087.html)支持西区白墙灰瓦、石桥、水巷与秋芦；4—5月与10—11月为编辑取景建议，不保证遍布芦花或柿子。
+
+高德文本搜索及详情核实：虎跑泉B0FFF9Y8PD、李叔同弘一法师纪念馆B023B1CKLH、秋雪庵B0FFF35XDJ、深潭口B0FFGM2N0V、梅竹山庄B0FFFCM3AG均330106；洪园B023B1DNZH为330110，全部cityname杭州市。名称、地址、GCJ-02及核对日保存于map-locations，总记录56。排除洪园地铁／公交站、深潭口售票处与大楼，不复用西溪公园概览坐标。定位为景点参考，不代表单树或最佳相机站位；本轮无新增实景照片。

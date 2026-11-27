@@ -1,8 +1,10 @@
 import {createMapView} from './amap-view.js';
-import { spots, photos, sources, monthNotes, routes } from './data.js';
+import { spots as calendarSpots, photos, sources as calendarSources, monthNotes, routes } from './data.js';
 import { localize, resolveLocale, translateText, searchSpots } from './i18n.js';
 import { selectSpots, seasonForMonth, navigationUrl, toggleSaved } from './catalog.js';
 
+import {exploreSpots,exploreSources} from './explore-data.js';
+const spots=exploreSpots,sources={...calendarSources,...exploreSources};
 const $ = selector => document.querySelector(selector);
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char]));
 const paths = {
@@ -80,7 +82,7 @@ function renderCalendar() {
   $('#tag-filters').innerHTML = tagNames.map(tag => `<button data-tag="${tag}" class="${state.tag === tag ? 'active' : ''}" aria-pressed="${state.tag === tag}">${tag}</button>`).join('');
   applyLocale();
 }
-function filteredSpots() { return searchSpots(spots, {month:state.month,tag:state.tag,query:state.query}); }
+function filteredSpots() { return searchSpots(calendarSpots, {month:state.month,tag:state.tag,query:state.query}); }
 function renderCards() {
   const selected = filteredSpots();
   $('#result-count').textContent = `${String(state.month).padStart(2,'0')} 月 · ${selected.length} 个值得按下快门的地方`;
@@ -99,7 +101,7 @@ function selectMonth(month) {
 function renderMap() {
   const selected = state.mapScope === 'saved' ? selectSpots(spots, {onlySaved:true,saved:state.saved}) : searchSpots(spots, {month:state.mapScope === 'all' ? 0 : state.month, tag:state.tag, query:state.query});
   $('#map-count').textContent = selected.length;
-  $('#map-list').innerHTML = selected.length ? selected.map(s => `<button data-map-id="${s.id}" class="${state.mapSelected === s.id ? 'active' : ''}" aria-label="在地图上查看${s.name}"><span class="map-list-camera" aria-hidden="true">📷</span><span><strong>${s.name}</strong><small>${s.area} · ${s.tags.join(' / ')}</small></span></button>`).join('') : '<p class="map-no-results">这里还没有机位。试试「全年机位」，或先收藏一个喜欢的地方。</p>';
+  $('#map-list').innerHTML = selected.length ? selected.map(s => `<button data-map-id="${s.id}" class="${state.mapSelected === s.id ? 'active' : ''}" aria-label="在地图上查看${s.name}"><span class="map-list-camera" aria-hidden="true">📷</span><span><strong>${s.name}</strong><small>${s.area} · ${s.tags.join(' / ')}<br>推荐月份：${s.window}</small></span></button>`).join('') : '<p class="map-no-results">这里还没有机位。试试「全年机位」，或先收藏一个喜欢的地方。</p>';
   void homeMap.update(selected.map((s,i)=>({...s,number:i+1})),state.mapSelected,state.locale);
   if (state.mapSelected && selected.some(s=>s.id===state.mapSelected)) showMapPopup(state.mapSelected);
   else { state.mapSelected = null; $('#map-popup').hidden = true; }
@@ -110,7 +112,7 @@ function showMapPopup(id) {
   state.mapSelected = id;
   homeMap.focus(id);
   document.querySelectorAll('[data-map-id]').forEach(el => el.classList.toggle('active',el.dataset.mapId===id));
-  $('#map-popup').innerHTML = `<button class="popup-close" aria-label="关闭机位提示" data-popup-close>×</button><strong>${spot.name}</strong><p>${spot.subject}<br>${spot.time} · ${spot.lens}</p><button data-detail="${id}">查看完整拍摄攻略 ↗</button>`;
+  $('#map-popup').innerHTML = `<button class="popup-close" aria-label="关闭机位提示" data-popup-close>×</button><strong>${spot.name}</strong><p>${spot.subject}<br>推荐月份：${spot.window}<br>${spot.time} · ${spot.lens}</p><button data-detail="${id}">查看完整拍摄攻略 ↗</button>`;
   $('#map-popup').hidden = false;
   applyLocale();
 }
@@ -130,11 +132,11 @@ function cover(photoId, eyebrow, title) {
 function openDetail(id) {
   const spot = spots.find(s=>s.id===id); if (!spot) return;
   const source = sources[spot.source], photo = photos[spot.photo];
-  openContent(`${cover(spot.photo,spot.en,spot.name)}<div class="detail-body"><div class="detail-subject">${spot.subject}</div><div class="detail-window">${icon('calendar')}${spot.window}</div><div class="detail-stats"><div><span>建议拍摄时段</span><strong>${spot.time}</strong></div><div><span>适合的光线</span><strong>${spot.light}</strong></div><div><span>全画幅等效焦段</span><strong>${spot.lens}</strong></div></div><h3>站在哪里，怎么构图？</h3><p>${spot.frame}</p><h3>只有手机，也能拍</h3><p>${spot.phone}</p><div class="detail-box">${spot.tip}</div><h3>出发前，记得看一眼</h3><p>${spot.access}</p><p class="detail-source">季节与地点资料：<a href="${source.url}" data-i18n-skip target="_blank" rel="noopener noreferrer">${source.name}</a>（${source.date}）。月份为参考窗口，并非实时花情。时段、焦段和构图为本站编辑建议，请按现场光线调整。<br>图片：<a href="${photo.url}" data-i18n-skip target="_blank" rel="noopener noreferrer">${escape(photo.by)}${photo.provider && photo.provider !== photo.by ? ' / ' + escape(photo.provider) : ''}</a> · ${escape(photo.label)}。${photo.checkedAt ? "核对于 " + photo.checkedAt + "，为历史实景，非实时花情。" : ""}<br>${photo.imageUrl ? `<a href="${photo.imageUrl}" target="_blank" rel="noopener noreferrer">查看未裁切原图 ↗</a>` : ""}</p><div class="detail-actions"><button class="button primary" data-save="${spot.id}" aria-pressed="false">${icon('bookmark')}加入拍摄清单</button><a href="${navigationUrl(spot)}" target="_blank" rel="noopener noreferrer" class="button secondary">${icon('pin')}高德地图找路 ${icon('arrow-up-right')}</a></div></div>`);
+  openContent(`${photo?cover(spot.photo,spot.en,spot.name):`<div class="detail-body"><div class="eyebrow">文字拍摄攻略</div><h2>${escape(spot.name)}</h2></div>`}<div class="detail-body"><div class="detail-subject">${spot.subject}</div><div class="detail-window">${icon('calendar')}${spot.window}</div><div class="detail-stats"><div><span>建议拍摄时段</span><strong>${spot.time}</strong></div><div><span>适合的光线</span><strong>${spot.light}</strong></div><div><span>全画幅等效焦段</span><strong>${spot.lens}</strong></div></div><h3>站在哪里，怎么构图？</h3><p>${spot.frame}</p><h3>只有手机，也能拍</h3><p>${spot.phone}</p><div class="detail-box">${spot.tip}</div><h3>出发前，记得看一眼</h3><p>${spot.access}</p><p class="detail-source">季节与地点资料：<a href="${source.url}" data-i18n-skip target="_blank" rel="noopener noreferrer">${source.name}</a>（${source.date}）。月份为参考窗口，并非实时花情。时段、焦段和构图为本站编辑建议，请按现场光线调整。${photo?`<br>图片：<a href="${photo.url}" data-i18n-skip target="_blank" rel="noopener noreferrer">${escape(photo.by)}${photo.provider && photo.provider !== photo.by ? ' / ' + escape(photo.provider) : ''}</a> · ${escape(photo.label)}。${photo.checkedAt ? "核对于 " + photo.checkedAt + "，为历史实景，非实时花情。" : ""}<br>${photo.imageUrl ? `<a href="${photo.imageUrl}" target="_blank" rel="noopener noreferrer">查看未裁切原图 ↗</a>` : ""}`:""}</p><div class="detail-actions"><button class="button primary" data-save="${spot.id}" aria-pressed="false">${icon('bookmark')}加入拍摄清单</button><a href="${navigationUrl(spot)}" target="_blank" rel="noopener noreferrer" class="button secondary">${icon('pin')}高德地图找路 ${icon('arrow-up-right')}</a></div></div>`);
 }
 function renderSaved() {
   const selected = spots.filter(s=>state.saved.includes(s.id));
-  $('#saved-list').innerHTML = selected.length ? selected.map(s=>`<div class="saved-list-item"><img src="${photos[s.photo].file}" alt="${escape(photos[s.photo].label)}"><div class="saved-info"><button data-detail="${s.id}"><strong>${s.name}</strong><small>${s.area} · ${s.window}</small></button></div><button data-remove-saved="${s.id}" aria-label="移除${s.name}">${icon('x')}</button></div>`).join('') : `<div class="saved-empty">${icon('bookmark')}清单还是空的。<br>点击机位卡片上的收藏图标，收下下一次出发的灵感。</div>`;
+  $('#saved-list').innerHTML = selected.length ? selected.map(s=>`<div class="saved-list-item">${s.photo?`<img src="${photos[s.photo].file}" alt="${escape(photos[s.photo].label)}">`:'<span class="saved-map-symbol" aria-hidden="true">📷</span>'}<div class="saved-info"><button data-detail="${s.id}"><strong>${s.name}</strong><small>${s.area} · ${s.window}</small></button></div><button data-remove-saved="${s.id}" aria-label="移除${s.name}">${icon('x')}</button></div>`).join('') : `<div class="saved-empty">${icon('bookmark')}清单还是空的。<br>点击机位卡片上的收藏图标，收下下一次出发的灵感。</div>`;
   $('#export-list').disabled = !selected.length;
   applyLocale();
 }

@@ -1,9 +1,13 @@
+import {westLakeSpots,quyuanSpots,hupaoXixiSpots,exploreSources} from './explore-data.js';
 import { english } from './en-ui.js';
 import { spotContent, routeContent, monthsContent } from './en-content.js';
 import { spots, routes, monthNotes } from './data.js';
 import { selectSpots } from './catalog.js';
 
 const dictionary = { ...english };
+for(const spot of [...westLakeSpots,...quyuanSpots,...hupaoXixiSpots])for(const [key,value] of Object.entries(spot.english))dictionary[spot[key]]=value;
+dictionary['推荐月份：']='Recommended months: ';dictionary['文字拍摄攻略']='Photo field notes';
+for(const source of Object.values(exploreSources))dictionary[source.name]='Hangzhou.com.cn · Place reference';
 const fields = ['subject','window','frame','phone','tip','access'];
 for (const spot of spots) fields.forEach((field,index) => { dictionary[spot[field]] = spotContent[spot.id][index]; });
 for (const route of routes) {
